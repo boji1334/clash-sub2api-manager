@@ -1,0 +1,26 @@
+[Unit]
+Description=Clash Sub2API Manager
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/clash-sub2api-manager
+Environment=MANAGER_DATA_DIR=/opt/clash-sub2api-manager/data
+Environment=CLASH_CONFIG_PATH=/path/to/clash/config.yaml
+Environment=CLASH_WORK_DIR=/path/to/clash
+Environment=CLASH_BINARY=/path/to/mihomo
+Environment=CLASH_CONTROLLER=127.0.0.1:9097
+Environment=CLASH_SECRET=
+Environment=CLASH_SELECTOR_GROUP=SELECT
+Environment=CLASH_FAILOVER_GROUP=故障转移
+Environment=CLASH_AUTO_GROUP=自动选择
+Environment=CLASH_CANDIDATE_PATH=/path/to/clash/config.yaml.candidate
+Environment=CLASH_RESTART_COMMAND=
+EnvironmentFile=-/opt/clash-sub2api-manager/.env
+ExecStart=/opt/clash-sub2api-manager/.venv/bin/uvicorn app:app --host 0.0.0.0 --port 9090
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

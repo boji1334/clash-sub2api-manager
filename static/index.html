@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clash Sub2API Manager</title>
+    <script>
+      (() => {
+        const saved = localStorage.getItem("csm-theme") || "light";
+        const theme = saved === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <link rel="stylesheet" href="/styles.css?v=20260506-5" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="/app.js?v=20260506-5" defer></script>
+  </head>
+  <body>
+    <section id="authView" class="auth-view hidden">
+      <form id="authForm" class="auth-panel">
+        <div class="brand-mark">CS</div>
+        <h1>Clash Sub2API Manager</h1>
+        <label for="tokenInput">访问令牌</label>
+        <div class="input-row">
+          <input id="tokenInput" name="token" type="password" autocomplete="current-password" />
+          <button class="icon-btn solid" type="submit" aria-label="登录">
+            <i data-lucide="log-in"></i>
+          </button>
+        </div>
+        <p id="authError" class="form-error"></p>
+      </form>
+    </section>
+
+    <div id="appShell" class="app-shell hidden">
+      <header class="topbar">
+        <div class="title-block">
+          <div class="brand-mark small">CS</div>
+          <div>
+            <h1>Clash Sub2API Manager</h1>
+            <div class="meta-line">
+              <span id="activePath">-</span>
+            </div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="controllerChip" class="chip muted">Controller</span>
+          <span id="nodeChip" class="chip muted">0 Nodes</span>
+          <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="切换暗色主题" title="切换暗色主题">
+            <i data-lucide="moon"></i>
+          </button>
+          <button id="refreshBtn" class="icon-btn" type="button" aria-label="刷新" title="刷新">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+          <button id="logoutBtn" class="icon-btn" type="button" aria-label="退出" title="退出">
+            <i data-lucide="log-out"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <aside class="side-panel">
+          <section class="section-block">
+            <div class="section-head">
+              <h2>配置</h2>
+              <span id="sourceBadge" class="chip">Active</span>
+            </div>
+            <div class="segmented">
+              <button id="activeTab" class="segment active" type="button">当前</button>
+              <button id="candidateTab" class="segment" type="button">候选</button>
+            </div>
+            <form id="uploadForm" class="upload-box">
+              <input id="fileInput" type="file" accept=".yaml,.yml,text/yaml,text/plain" />
+              <i data-lucide="upload-cloud"></i>
+              <strong>上传 Clash YAML</strong>
+              <span id="uploadState">待上传</span>
+            </form>
+          </section>
+
+          <section class="section-block">
+            <div class="section-head">
+              <h2>候选</h2>
+              <span id="candidateCount" class="count-pill">0</span>
+            </div>
+            <div id="candidateList" class="candidate-list"></div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-head">
+              <h2>分组</h2>
+              <span id="groupCount" class="count-pill">0</span>
+            </div>
+            <div id="groupList" class="group-list"></div>
+          </section>
+        </aside>
+
+        <section class="workbench">
+          <div class="runtime-strip">
+            <div class="runtime-cell">
+              <span>当前运行</span>
+              <strong id="runtimeSelector">-</strong>
+            </div>
+            <div class="runtime-cell">
+              <span>故障转移</span>
+              <strong id="runtimeFallback">-</strong>
+            </div>
+            <div class="runtime-cell wide">
+              <span>备用链路</span>
+              <strong id="runtimeChain">-</strong>
+            </div>
+          </div>
+
+          <div class="selector-strip">
+            <div class="slot" id="primarySlot">
+              <span class="slot-label">待启用主</span>
+              <strong id="primaryName">未选择</strong>
+              <button id="clearPrimaryBtn" class="icon-btn ghost" type="button" aria-label="清除主节点" title="清除">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+            <div class="slot" id="backupSlot">
+              <span class="slot-label">待启用备</span>
+              <strong id="backupName">未选择</strong>
+              <button id="clearBackupBtn" class="icon-btn ghost" type="button" aria-label="清除备用节点" title="清除">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+            <button id="activateBtn" class="primary-action" type="button">
+              <i data-lucide="power"></i>
+              <span>启用方案</span>
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <i data-lucide="search"></i>
+              <input id="searchInput" type="search" placeholder="搜索节点、类型、服务器" />
+            </div>
+            <div class="toolbar-actions">
+              <button id="benchSelectedBtn" class="tool-btn" type="button">
+                <i data-lucide="timer"></i>
+                <span id="benchSelectedText">测速已选 0</span>
+              </button>
+              <button id="benchAllBtn" class="tool-btn" type="button">
+                <i data-lucide="gauge"></i>
+                <span>全部测速</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="status-row">
+            <span id="benchState">就绪</span>
+            <span id="selectedState">已选 0</span>
+            <span id="currentNow">-</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="check-col">
+                    <button id="selectAllBox" class="queue-toggle" type="button" aria-label="全选测速队列" title="全选测速队列">
+                      <i data-lucide="square"></i>
+                    </button>
+                  </th>
+                  <th>节点</th>
+                  <th>类型</th>
+                  <th>服务器</th>
+                  <th>延迟</th>
+                  <th class="action-col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="nodeTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </body>
+</html>
